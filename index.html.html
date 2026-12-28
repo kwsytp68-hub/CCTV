@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แบบคำร้องขอดูภาพจากกล้องโทรทัศน์วงจรปิด (CCTV) - ออโตคีย์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eef1f5;
+      --surface: #ffffff;
+      --border: #d0d5dd;
+      --ink: #111827;
+      --muted: #667085;
+      --field-bg: #f3eedb;
+      --field-focus: #fff9e6;
+      --brand-blue: #0000FF;
+      --brand-red: #E52237;
+      --ui-primary: #1d4ed8;
+      --ui-primary-hover: #1e40af;
+      --font: 'Sarabun', 'TH Sarabun New', 'TH SarabunPSK', -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Control Bar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+    }
+
+    .toolbar-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toolbar-title h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .toolbar-title span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--ui-primary);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--ui-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--ui-primary-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #f9fafb;
+      border-color: #98a2b3;
+    }
+
+    /* Workspace & A4 Paper */
+    .workspace {
+      padding: 28px 16px 48px;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .paper {
+      width: 210mm;
+      min-width: 740px;
+      min-height: 297mm;
+      background: var(--surface);
+      padding: 20mm 22mm 18mm 22mm;
+      box-shadow: 0 10px 30px rgba(16, 24, 40, 0.12), 0 1px 4px rgba(16, 24, 40, 0.08);
+      border-radius: 2px;
+      font-size: 15.5px;
+      color: #000000;
+      position: relative;
+    }
+
+    /* Document Header */
+    .doc-title {
+      text-align: center;
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0 0 18px 0;
+      letter-spacing: 0.2px;
+    }
+
+    .doc-meta {
+      margin-bottom: 18px;
+    }
+
+    .doc-meta-row {
+      margin: 2px 0;
+    }
+
+    /* Form Rows */
+    .form-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: nowrap;
+      gap: 6px;
+      margin-bottom: 6px;
+      min-height: 28px;
+    }
+
+    .indent-first {
+      padding-left: 38px;
+    }
+
+    .label-nowrap {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Fillable Input */
+    .fill-input {
+      font-family: var(--font);
+      font-size: 15.5px;
+      color: var(--brand-blue);
+      background-color: var(--field-bg);
+      border: none;
+      border-bottom: 1px solid #000000;
+      padding: 1px 6px 0 6px;
+      height: 25px;
+      line-height: 24px;
+      outline: none;
+      width: 100%;
+      flex: 1 1 auto;
+      min-width: 40px;
+      border-radius: 2px 2px 0 0;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .fill-input:hover {
+      background-color: #ede6cc;
+    }
+
+    .fill-input:focus {
+      background-color: var(--field-focus);
+      box-shadow: inset 0 -1px 0 var(--brand-blue);
+    }
+
+    .fill-input.text-center {
+      text-align: center;
+    }
+
+    .fill-input.dotted {
+      border-bottom: 1px dotted #000000;
+    }
+
+    /* Interactive Prefix Selector (นาย/นาง/นางสาว) */
+    .prefix-group {
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .prefix-btn {
+      font-family: var(--font);
+      font-size: 15.5px;
+      background: var(--field-bg);
+      border: none;
+      padding: 0 3px;
+      margin: 0 1px;
+      cursor: pointer;
+      color: #000000;
+      border-radius: 3px;
+      position: relative;
+      transition: background-color 0.12s ease;
+    }
+
+    .prefix-btn:hover {
+      background: #e7dec0;
+    }
+
+    .prefix-btn:focus-visible {
+      outline: 2px solid var(--ui-primary);
+      outline-offset: 1px;
+    }
+
+    .prefix-btn.crossed {
+      color: #667085;
+    }
+
+    .prefix-btn.crossed::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 52%;
+      height: 1.8px;
+      background-color: var(--brand-red);
+      transform: rotate(-4deg);
+      pointer-events: none;
+    }
+
+    .prefix-btn.selected {
+      font-weight: 600;
+      color: var(--brand-blue);
+      background: #e6f0ff;
+    }
+
+    /* Custom Checkbox */
+    .cb-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .cb-input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border: 1.4px solid #000000;
+      background-color: var(--field-bg);
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      margin: 0;
+      flex-shrink: 0;
+      border-radius: 1px;
+      transition: background-color 0.12s ease;
+    }
+
+    .cb-input:hover {
+      background-color: #e7dec0;
+    }
+
+    .cb-input:focus-visible {
+      outline: 2px solid var(--ui-primary);
+      outline-offset: 2px;
+    }
+
+    .cb-input::before {
+      content: "✓";
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--brand-blue);
+      transform: scale(0);
+      transition: transform 0.1s ease-in-out;
+      line-height: 1;
+    }
+
+    .cb-input:checked::before {
+      transform: scale(1);
+    }
+
+    /* Date / Time Grid */
+    .datetime-section {
+      margin: 12px 0 8px 0;
+    }
+
+    .datetime-row {
+      display: grid;
+      grid-template-columns: 78px 1.25fr 68px 1fr 22px 1fr;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .datetime-row .dt-label-right {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Reason & Attachments */
+    .reason-section {
+      margin: 8px 0 10px 0;
+    }
+
+    .attachment-section {
+      margin: 8px 0 18px 0;
+    }
+
+    /* Declaration Paragraph */
+    .declaration {
+      margin: 18px 0 14px 0;
+      text-align: justify;
+      text-indent: 38px;
+      line-height: 1.65;
+    }
+
+    .closing {
+      margin: 14px 0 20px 38px;
+    }
+
+    /* Signature Blocks - Auto-fitting parenthesis & signature line */
+    .sig-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      margin-bottom: 20px;
+      padding-right: 40px;
+    }
+
+    .sig-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 300px;
+    }
+
+    .sig-line-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      width: 100%;
+      margin-bottom: 4px;
+    }
+
+    .sig-line-static {
+      flex: 1;
+      min-width: 150px;
+      border-bottom: 1px solid #000000;
+      height: 20px;
+    }
+
+    .sig-role {
+      width: 76px;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .sig-name-row {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 1px;
+      padding-left: 34px;
+      padding-right: 82px;
+      max-width: 100%;
+    }
+
+    /* Auto-sizing input inside parentheses: hugs typed characters tightly */
+    .auto-fit-wrap {
+      display: inline-grid;
+      align-items: baseline;
+      vertical-align: baseline;
+    }
+
+    .auto-fit-wrap::after {
+      content: attr(data-value);
+      grid-area: 1 / 1;
+      visibility: hidden;
+      white-space: pre;
+      font-family: var(--font);
+      font-size: 15.5px;
+      padding: 1px 4px 0 4px;
+      min-width: 120px;
+      pointer-events: none;
+    }
+
+    .auto-fit-wrap.has-text::after {
+      min-width: 0;
+    }
+
+    .auto-fit-wrap .fill-input.sig-fit-input {
+      grid-area: 1 / 1;
+      width: 100%;
+      min-width: 0;
+      flex: none;
+      padding: 1px 4px 0 4px;
+      border-bottom: 1px dotted #667085;
+      text-align: center;
+    }
+
+    .auto-fit-wrap.has-text .fill-input.sig-fit-input {
+      border-bottom-color: transparent;
+    }
+
+    .auto-fit-wrap .fill-input.sig-fit-input:focus {
+      border-bottom-color: var(--brand-blue);
+    }
+
+    /* Bottom Submit & Print Action Bar */
+    .form-footer-actions {
+      max-width: 210mm;
+      margin: -24px auto 48px auto;
+      padding: 0 16px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Approver Box */
+    .approver-box {
+      border: 1.2px solid #000000;
+      margin-top: 10px;
+    }
+
+    .approver-header {
+      text-align: center;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-bottom: 1.2px solid #000000;
+    }
+
+    .approver-body {
+      padding: 10px 14px 12px 14px;
+    }
+
+    .approver-option {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .approver-sig-area {
+      margin-top: 14px;
+    }
+
+    .approver-sign-line {
+      margin-bottom: 18px;
+    }
+
+    .approver-name-block {
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* Print Styles - Guaranteed Single A4 Page */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 210mm;
+        height: 297mm;
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .toolbar,
+      .form-footer-actions {
+        display: none !important;
+      }
+
+      .workspace {
+        padding: 0;
+        margin: 0;
+        display: block;
+        overflow: visible;
+      }
+
+      .paper {
+        width: 210mm;
+        min-width: 0;
+        height: 296mm;
+        min-height: 0;
+        max-height: 296mm;
+        overflow: hidden;
+        box-shadow: none;
+        border-radius: 0;
+        padding: 12mm 18mm 10mm 18mm;
+        margin: 0;
+        font-size: 14.5px;
+        line-height: 1.45;
+      }
+
+      .doc-title {
+        font-size: 17.5px;
+        margin: 0 0 10px 0;
+      }
+
+      .doc-meta {
+        margin-bottom: 10px;
+      }
+
+      .form-row {
+        margin-bottom: 4px;
+        min-height: 23px;
+      }
+
+      .fill-input {
+        font-size: 14.5px;
+        height: 22px;
+        line-height: 21px;
+      }
+
+      .auto-fit-wrap::after {
+        font-size: 14.5px;
+        padding: 1px 2px 0 2px;
+      }
+
+      .auto-fit-wrap .fill-input.sig-fit-input {
+        font-size: 14.5px;
+        padding: 1px 2px 0 2px;
+        border-bottom: none !important;
+      }
+
+      .auto-fit-wrap:not(.has-text) .fill-input.sig-fit-input {
+        border-bottom: 1px dotted #000000 !important;
+      }
+
+      .datetime-section {
+        margin: 8px 0 6px 0;
+      }
+
+      .datetime-row {
+        margin-bottom: 3px;
+      }
+
+      .reason-section {
+        margin: 6px 0 6px 0;
+      }
+
+      .attachment-section {
+        margin: 6px 0 10px 0;
+      }
+
+      .declaration {
+        margin: 10px 0 8px 0;
+        line-height: 1.5;
+      }
+
+      .closing {
+        margin: 8px 0 12px 38px;
+      }
+
+      .sig-block {
+        margin-bottom: 12px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .approver-box {
+        margin-top: 6px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .approver-body {
+        padding: 8px 12px 10px 12px;
+      }
+
+      .approver-sig-area {
+        margin-top: 8px;
+      }
+
+      .approver-sign-line {
+        margin-bottom: 12px;
+      }
+
+      .fill-input,
+      .cb-input,
+      .prefix-btn,
+      .prefix-btn.selected {
+        background-color: transparent !important;
+        box-shadow: none !important;
+      }
+
+      .fill-input::placeholder {
+        color: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="toolbar-title">
+      <h1>แบบคำร้องขอดูภาพจากกล้องโทรทัศน์วงจรปิด (CCTV)</h1>
+      <span>กรอกข้อมูลในช่องสีครีม • ช่องลงชื่อและผู้รับเรื่องปรับขนาดวงเล็บพอดีตัวอักษรอัตโนมัติ พร้อมพิมพ์เป็น PDF</span>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-secondary" id="clearBtn">ล้างข้อมูล</button>
+      <button type="button" class="btn btn-primary" id="printBtn">พิมพ์ / บันทึกเป็น PDF</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <form class="paper" id="cctvForm" autocomplete="off">
+      <h2 class="doc-title">แบบคำร้องขอดูภาพจากกล้องโทรทัศน์วงจรปิด (CCTV)</h2>
+
+      <div class="doc-meta">
+        <div class="doc-meta-row"><strong>เรื่อง</strong> &nbsp;ขอเข้าดู/สำเนาข้อมูลภาพจากกล้องโทรทัศน์วงจรปิด (CCTV)</div>
+        <div class="doc-meta-row"><strong>เรียน</strong> &nbsp;หัวหน้าฝ่ายอำนวยการ</div>
+      </div>
+
+      <!-- Applicant Name + Interactive Prefix -->
+      <div class="form-row indent-first">
+        <span class="label-nowrap">ข้าพเจ้า</span>
+        <span class="prefix-group" role="group" aria-label="เลือกคำนำหน้า">
+          (<button type="button" class="prefix-btn" data-prefix="นาย">นาย</button>/<button type="button" class="prefix-btn" data-prefix="นาง">นาง</button>/<button type="button" class="prefix-btn" data-prefix="นางสาว">นางสาว</button>)
+        </span>
+        <input type="text" class="fill-input" id="applicantName" name="applicantName" placeholder="กรอกชื่อ-นามสกุล">
+      </div>
+
+      <!-- Purpose & Area -->
+      <div class="form-row">
+        <span class="label-nowrap">มีความประสงค์</span>
+        <label class="cb-label">
+          <input type="checkbox" class="cb-input" id="purposeView" name="purposeView">
+          <span>ขอดูภาพ</span>
+        </label>
+        <label class="cb-label">
+          <input type="checkbox" class="cb-input" id="purposeCopy" name="purposeCopy">
+          <span>ขอสำเนาภาพ/วิดีโอจากกล้องวงจรปิดบริเวณพื้นที่</span>
+        </label>
+        <input type="text" class="fill-input" id="areaLine1" name="areaLine1">
+      </div>
+      <div class="form-row">
+        <input type="text" class="fill-input" id="areaLine2" name="areaLine2">
+      </div>
+
+      <!-- Date & Time Rows (4 rows) -->
+      <div class="datetime-section">
+        <div class="datetime-row">
+          <span class="dt-label-right">ตั้งแต่วันที่</span>
+          <input type="text" class="fill-input text-center" id="date1" name="date1" placeholder="วว/ดด/ปปปป">
+          <span class="dt-label-right">ตั้งแต่เวลา</span>
+          <input type="text" class="fill-input text-center" id="timeFrom1" name="timeFrom1" placeholder="00.00 น.">
+          <span class="dt-label-right">ถึง</span>
+          <input type="text" class="fill-input text-center" id="timeTo1" name="timeTo1" placeholder="00.00 น.">
+        </div>
+        <div class="datetime-row">
+          <span class="dt-label-right">วันที่</span>
+          <input type="text" class="fill-input text-center" id="date2" name="date2">
+          <span class="dt-label-right">ตั้งแต่เวลา</span>
+          <input type="text" class="fill-input text-center" id="timeFrom2" name="timeFrom2">
+          <span class="dt-label-right">ถึง</span>
+          <input type="text" class="fill-input text-center" id="timeTo2" name="timeTo2">
+        </div>
+        <div class="datetime-row">
+          <span class="dt-label-right">วันที่</span>
+          <input type="text" class="fill-input text-center" id="date3" name="date3">
+          <span class="dt-label-right">ตั้งแต่เวลา</span>
+          <input type="text" class="fill-input text-center" id="timeFrom3" name="timeFrom3">
+          <span class="dt-label-right">ถึง</span>
+          <input type="text" class="fill-input text-center" id="timeTo3" name="timeTo3">
+        </div>
+        <div class="datetime-row">
+          <span class="dt-label-right">วันที่</span>
+          <input type="text" class="fill-input text-center" id="date4" name="date4">
+          <span class="dt-label-right">ตั้งแต่เวลา</span>
+          <input type="text" class="fill-input text-center" id="timeFrom4" name="timeFrom4">
+          <span class="dt-label-right">ถึง</span>
+          <input type="text" class="fill-input text-center" id="timeTo4" name="timeTo4">
+        </div>
+      </div>
+
+      <!-- Reason (3 lines) -->
+      <div class="reason-section">
+        <div class="form-row">
+          <span class="label-nowrap">เนื่องจาก/ตามที่มีเหตุ :</span>
+          <input type="text" class="fill-input" id="reason1" name="reason1">
+        </div>
+        <div class="form-row">
+          <input type="text" class="fill-input" id="reason2" name="reason2">
+        </div>
+        <div class="form-row">
+          <input type="text" class="fill-input" id="reason3" name="reason3">
+        </div>
+      </div>
+
+      <!-- Attachments -->
+      <div class="attachment-section">
+        <div class="form-row">
+          <span class="label-nowrap">โดยแนบเอกสารประกอบดังนี้</span>
+          <input type="text" class="fill-input" id="attachOther" name="attachOther">
+        </div>
+        <div class="form-row">
+          <label class="cb-label">
+            <input type="checkbox" class="cb-input" id="attachPolice" name="attachPolice">
+            <span>สำเนาบันทึกประจำวัน (ใบแจ้งความ)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Declaration -->
+      <p class="declaration">
+        ข้าพเจ้าขอยืนยันว่า จะไม่นำข้อมูลที่ได้รับไปเผยแพร่ แสวงหาผลประโยชน์หรือละเมิดสิทธิผู้มาติดต่อ เจ้าหน้าที่
+        ในทางที่ไม่ชอบด้วยกฎหมาย และในกรณีที่เกิดความเสียหายแก่โรงงานไพ่ กรมสรรพสามิต หรือตัวบุคคลจากข้อมูลดังกล่าว
+        ข้าพเจ้าขอยินยอมรับผิดชอบความเสียหายที่เกิดขึ้นดังกล่าวทุกกรณี
+      </p>
+
+      <div class="closing">จึงเรียนมาเพื่อโปรดพิจารณา</div>
+
+      <!-- Applicant Signature (Auto-fit width to typed text) -->
+      <div class="sig-block">
+        <div class="sig-inner">
+          <div class="sig-line-row">
+            <span class="label-nowrap">ลงชื่อ</span>
+            <div class="sig-line-static"></div>
+            <span class="sig-role">ผู้ยื่นคำขอ</span>
+          </div>
+          <div class="sig-name-row">
+            <span>(</span>
+            <span class="auto-fit-wrap" id="applicantSignWrap" data-value="">
+              <input type="text" class="fill-input sig-fit-input" id="applicantSignName" name="applicantSignName" placeholder="ชื่อผู้ยื่นคำขอ" aria-label="ชื่อผู้ยื่นคำขอ">
+            </span>
+            <span>)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Receiver Signature (Auto-fit width to typed text) -->
+      <div class="sig-block">
+        <div class="sig-inner">
+          <div class="sig-line-row">
+            <span class="label-nowrap">ลงชื่อ</span>
+            <div class="sig-line-static"></div>
+            <span class="sig-role">ผู้รับเรื่อง</span>
+          </div>
+          <div class="sig-name-row">
+            <span>(</span>
+            <span class="auto-fit-wrap has-text" id="receiverNameWrap" data-value="นางสาวปชาดา บุตรครุธ">
+              <input type="text" class="fill-input sig-fit-input" id="receiverName" name="receiverName" value="นางสาวปชาดา บุตรครุธ" placeholder="ชื่อผู้รับเรื่อง" aria-label="ชื่อผู้รับเรื่อง">
+            </span>
+            <span>)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Approver Section -->
+      <section class="approver-box" aria-label="การพิจารณาของผู้อนุมัติ">
+        <div class="approver-header">การพิจารณาของผู้อนุมัติ</div>
+        <div class="approver-body">
+          <div class="approver-option">
+            <label class="cb-label">
+              <input type="checkbox" class="cb-input" id="approveYes" name="approveYes">
+              <span>อนุมัติ</span>
+            </label>
+          </div>
+          <div class="approver-option">
+            <label class="cb-label">
+              <input type="checkbox" class="cb-input" id="approveNo" name="approveNo">
+              <span>ไม่เห็นควร เนื่องจาก</span>
+            </label>
+            <input type="text" class="fill-input dotted" id="approveReason" name="approveReason" style="max-width: 320px;">
+          </div>
+
+          <div class="approver-sig-area">
+            <div class="approver-sign-line">ลงชื่อ</div>
+            <div class="approver-name-block">
+              <div>(นางสาววิมลรัตน์ บุณโยดม)</div>
+              <div>หัวหน้าฝ่ายอำนวยการ</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <div class="form-footer-actions">
+    <button type="button" class="btn btn-secondary" id="clearBottomBtn">ล้างข้อมูล</button>
+    <button type="button" class="btn btn-primary" id="printBottomBtn">คีย์ข้อมูลเสร็จ • พิมพ์เป็น PDF</button>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('cctvForm');
+      const prefixButtons = Array.from(document.querySelectorAll('.prefix-btn'));
+      const applicantNameInput = document.getElementById('applicantName');
+      const applicantSignNameInput = document.getElementById('applicantSignName');
+      const applicantSignWrap = document.getElementById('applicantSignWrap');
+      const receiverNameInput = document.getElementById('receiverName');
+      const receiverNameWrap = document.getElementById('receiverNameWrap');
+      const approveYes = document.getElementById('approveYes');
+      const approveNo = document.getElementById('approveNo');
+      const approveReason = document.getElementById('approveReason');
+      const clearBtn = document.getElementById('clearBtn');
+      const printBtn = document.getElementById('printBtn');
+      const clearBottomBtn = document.getElementById('clearBottomBtn');
+      const printBottomBtn = document.getElementById('printBottomBtn');
+
+      const DEFAULT_RECEIVER = 'นางสาวปชาดา บุตรครุธ';
+      let selectedPrefix = '';
+      let signNameManuallyEdited = false;
+
+      // Update auto-sizing wrapper so parentheses hug the exact character length
+      function updateAutoFit(inputEl, wrapEl) {
+        const val = inputEl.value;
+        const trimmed = val.trim();
+        wrapEl.dataset.value = val || inputEl.getAttribute('placeholder') || '';
+        if (trimmed.length > 0) {
+          wrapEl.classList.add('has-text');
+        } else {
+          wrapEl.classList.remove('has-text');
+        }
+      }
+
+      function syncApplicantSignName() {
+        if (signNameManuallyEdited) return;
+        const name = applicantNameInput.value.trim();
+        if (!name && !selectedPrefix) {
+          applicantSignNameInput.value = '';
+          updateAutoFit(applicantSignNameInput, applicantSignWrap);
+          return;
+        }
+        applicantSignNameInput.value = selectedPrefix ? `${selectedPrefix}${name}` : name;
+        updateAutoFit(applicantSignNameInput, applicantSignWrap);
+      }
+
+      // Prefix selection (auto crosses out unselected prefixes in brand red #E52237)
+      prefixButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.prefix;
+          if (selectedPrefix === val) {
+            selectedPrefix = '';
+            prefixButtons.forEach((b) => {
+              b.classList.remove('selected', 'crossed');
+            });
+          } else {
+            selectedPrefix = val;
+            prefixButtons.forEach((b) => {
+              if (b.dataset.prefix === val) {
+                b.classList.add('selected');
+                b.classList.remove('crossed');
+              } else {
+                b.classList.remove('selected');
+                b.classList.add('crossed');
+              }
+            });
+          }
+          syncApplicantSignName();
+        });
+      });
+
+      applicantNameInput.addEventListener('input', () => {
+        syncApplicantSignName();
+      });
+
+      applicantSignNameInput.addEventListener('input', () => {
+        signNameManuallyEdited = applicantSignNameInput.value.trim() !== '';
+        updateAutoFit(applicantSignNameInput, applicantSignWrap);
+      });
+
+      receiverNameInput.addEventListener('input', () => {
+        updateAutoFit(receiverNameInput, receiverNameWrap);
+      });
+
+      // Keyboard navigation: pressing Enter moves to the next field, or triggers Print/PDF on the last field
+      const allInputs = Array.from(form.querySelectorAll('input[type="text"], input[type="checkbox"]'));
+      form.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const idx = allInputs.indexOf(document.activeElement);
+          if (idx > -1 && idx < allInputs.length - 1) {
+            allInputs[idx + 1].focus();
+          } else {
+            triggerPrintPDF();
+          }
+        }
+      });
+
+      // Mutually exclusive approval checkboxes
+      approveYes.addEventListener('change', () => {
+        if (approveYes.checked) {
+          approveNo.checked = false;
+        }
+      });
+
+      approveNo.addEventListener('change', () => {
+        if (approveNo.checked) {
+          approveYes.checked = false;
+          approveReason.focus();
+        }
+      });
+
+      function clearFormAll() {
+        form.reset();
+        selectedPrefix = '';
+        signNameManuallyEdited = false;
+        prefixButtons.forEach((b) => b.classList.remove('selected', 'crossed'));
+        applicantSignNameInput.value = '';
+        receiverNameInput.value = DEFAULT_RECEIVER;
+        updateAutoFit(applicantSignNameInput, applicantSignWrap);
+        updateAutoFit(receiverNameInput, receiverNameWrap);
+        applicantNameInput.focus();
+      }
+
+      function triggerPrintPDF() {
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+        window.print();
+      }
+
+      clearBtn.addEventListener('click', clearFormAll);
+      clearBottomBtn.addEventListener('click', clearFormAll);
+      printBtn.addEventListener('click', triggerPrintPDF);
+      printBottomBtn.addEventListener('click', triggerPrintPDF);
+
+      // Initialize auto-fit widths on load
+      updateAutoFit(applicantSignNameInput, applicantSignWrap);
+      updateAutoFit(receiverNameInput, receiverNameWrap);
+    })();
+  </script>
+</body>
+</html>
